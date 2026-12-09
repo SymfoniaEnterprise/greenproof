@@ -578,6 +578,9 @@ describe('run', () => {
     expect(bareIo.err.join('')).toMatch(/init/);
   });
 
+  // Trzy kolejne `run --init-only` (generowanie, odmowa nadpisania, --force) plus import
+  // wygenerowanego configu. Na Linuksie ok. 1 s, na runnerze windows-latest 2-20+ s
+  // (pomiary z CI), więc globalne 20 s bywało przekraczane, także na main.
   it('run --init-only --preset copilot: config Luna dla Copilot CLI, odmawia overwrite i honoruje --force', async () => {
     const repoDir = await initRepo();
     const workDir = await tmpDir('gp-cli-init-');
@@ -652,7 +655,7 @@ describe('run', () => {
         forced.options,
       ),
     ).toBe(0);
-  });
+  }, 60_000);
 
   it('run --init-only --preset claude-native: Sonnet + eskalacja Opus 5.5, dziedziczy ~/.claude/settings.json (bez baseUrl)', async () => {
     const repoDir = await initRepo();
